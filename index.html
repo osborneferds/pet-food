@@ -641,6 +641,26 @@
         @media(max-width:480px){.navbar{padding:.8rem 1rem;align-items:flex-start;flex-direction:column;gap:8px}.nav-links{width:100%;gap:4px;justify-content:space-between}.nav-btn{padding:8px 10px;font-size:.82rem}.container{padding:0 1rem;margin:1.2rem auto}.hero{padding:2.3rem 1.35rem;border-radius:19px}.hero p{font-size:.95rem}.product-title{font-size:.9rem}.product-img-container{height:140px}.product-price{font-size:1rem}.payment-wrapper{grid-template-columns:1fr}.settings-container{grid-template-columns:1fr}}
         @media(max-width:350px){.product-grid{grid-template-columns:1fr}.product-img-container{height:205px}}
 
+        /* CATALOG AND STOREFRONT POLISH */
+        .store-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:-.8rem 0 3rem}
+        .store-benefit{display:flex;align-items:center;gap:13px;padding:17px 18px;background:#fffdf9;border:1px solid #eee6de;border-radius:15px}
+        .store-benefit>span:first-child{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#f5e6df;color:#a65335;font-size:1.15rem}
+        .store-benefit strong,.store-benefit small{display:block}.store-benefit strong{font-size:.88rem;color:#332e29}.store-benefit small{font-size:.73rem;color:#81786f;margin-top:2px}
+        .catalog-heading{display:flex;align-items:end;justify-content:space-between;margin:0 0 1.2rem}.section-kicker{font-size:.68rem;font-weight:700;letter-spacing:.17em;color:var(--primary)}
+        .catalog-heading h2{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.035em;line-height:1.2;margin:.3rem 0}.catalog-heading p{color:var(--text-muted);font-size:.88rem}
+        .product-card{border-radius:18px}.product-img-container{display:grid;place-items:center;position:relative}
+        .product-art{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:radial-gradient(circle at 50% 35%,#fff8ef 0,#f1e4d5 72%);color:#805f4d}
+        .product-art-cat{background:radial-gradient(circle at 50% 35%,#fff8f0 0,#e9dfd4 72%)}.product-art-bird{background:radial-gradient(circle at 50% 35%,#fff9e9 0,#e9e2ce 72%)}
+        .product-art span{font-size:4.3rem;filter:drop-shadow(0 8px 8px rgba(64,43,28,.12))}.product-art small{font-size:.57rem;font-weight:700;letter-spacing:.2em;opacity:.65}
+        .image-unavailable:after{content:'PAWS & FEASTS';font-size:.65rem;letter-spacing:.18em;font-weight:700;color:#8b7666}
+        .product-description{font-size:.78rem;line-height:1.5;color:#81786f;margin:.15rem 0 1.05rem;min-height:2.35em}
+        .product-cat{font-size:.66rem;letter-spacing:.13em}.product-title{min-height:0;margin:.25rem 0 .35rem}.product-meta{gap:10px}
+        .stock-note{display:block;margin-top:.7rem;font-size:.7rem;color:#6f806b}.stock-note-low{color:#a65335}
+        .product-results{min-height:1.4em}
+        @media(max-width:768px){.store-benefits{gap:8px;margin:-.4rem 0 2rem}.store-benefit{padding:12px 10px;gap:8px}.store-benefit>span:first-child{width:32px;height:32px;flex-basis:32px}.store-benefit strong{font-size:.75rem}.store-benefit small{font-size:.65rem}.product-description{font-size:.72rem}}
+        @media(max-width:480px){.store-benefits{grid-template-columns:1fr;gap:8px}.store-benefit{padding:10px 12px}.store-benefit small{font-size:.7rem}.catalog-heading{margin-bottom:1rem}.product-description{min-height:0;font-size:.69rem}.product-art span{font-size:3.5rem}}
+        @media(max-width:380px){.product-grid{grid-template-columns:1fr}.product-img-container{height:205px}}
+
     </style>
 </head>
 <body>
@@ -671,6 +691,12 @@
                 <button class="hero-cta" type="button" onclick="document.getElementById('category-filters').scrollIntoView({behavior:'smooth',block:'center'})">Explore the collection <span aria-hidden="true">→</span></button>
                 <span class="hero-note">For dogs · cats · birds</span>
             </div>
+            <div class="store-benefits" aria-label="Store highlights">
+                <div class="store-benefit"><span aria-hidden="true">✦</span><span><strong>Thoughtful choices</strong><small>Everyday essentials for pets</small></span></div>
+                <div class="store-benefit"><span aria-hidden="true">♡</span><span><strong>Made for pet people</strong><small>Food and treats in one place</small></span></div>
+                <div class="store-benefit"><span aria-hidden="true">✓</span><span><strong>Easy ordering</strong><small>Browse, add and review your cart</small></span></div>
+            </div>
+            <div class="catalog-heading"><div><span class="section-kicker">THE COLLECTION</span><h2>Find their favourites</h2><p>Browse the range and choose what suits your companion.</p></div></div>
             <div class="product-search">
                 <input id="product-search" type="search" placeholder="Search pet food and treats..." aria-label="Search products" autocomplete="off">
             </div>
@@ -1051,11 +1077,11 @@
                 // --- STATE ---
                 let state = {
                     products: [
-                        { id: 1, name: "Premium Kibble - Chicken", category: "dog", price: 24.99, costPrice: 15.00, stock: 15, img: "https://picsum.photos/seed/dog1/300/200" },
-                        { id: 2, name: "Salmon Delight for Cats", category: "cat", price: 18.50, costPrice: 10.00, stock: 8, img: "https://picsum.photos/seed/cat1/300/200" },
-                        { id: 3, name: "Tropical Bird Mix", category: "bird", price: 12.00, costPrice: 6.50, stock: 30, img: "https://picsum.photos/seed/bird1/300/200" },
-                        { id: 4, name: "Beef Jerky Treats", category: "dog", price: 9.99, costPrice: 4.50, stock: 50, img: "https://picsum.photos/seed/dog2/300/200" },
-                        { id: 5, name: "Indoor Cat Formula", category: "cat", price: 22.00, costPrice: 12.00, stock: 5, img: "https://picsum.photos/seed/cat2/300/200" },
+                        { id: 1, name: "Premium Kibble - Chicken", category: "dog", price: 24.99, costPrice: 15.00, stock: 15, img: "" },
+                        { id: 2, name: "Salmon Delight for Cats", category: "cat", price: 18.50, costPrice: 10.00, stock: 8, img: "" },
+                        { id: 3, name: "Tropical Bird Mix", category: "bird", price: 12.00, costPrice: 6.50, stock: 30, img: "" },
+                        { id: 4, name: "Beef Jerky Treats", category: "dog", price: 9.99, costPrice: 4.50, stock: 50, img: "" },
+                        { id: 5, name: "Indoor Cat Formula", category: "cat", price: 22.00, costPrice: 12.00, stock: 5, img: "" },
                     ],
                     cart: [],
                     invoices: [],
@@ -1217,11 +1243,12 @@
                         card.className = 'product-card';
                         card.innerHTML = `
                             <div class="product-img-container">
-                                <img src="${p.img}" class="product-img" alt="${p.name}" loading="lazy" decoding="async">
+                                ${p.img ? `<img src="${p.img}" class="product-img" alt="${p.name}" loading="lazy" decoding="async" onerror="this.remove();this.parentElement.classList.add('image-unavailable')">` : `<div class="product-art product-art-${p.category}" aria-hidden="true"><span>${p.category === 'dog' ? '🐕' : p.category === 'cat' ? '🐈' : '🐦'}</span><small>PAWS & FEASTS</small></div>`}
                             </div>
                             <div class="product-info">
-                                <span class="product-cat">${p.category}</span>
+                                <span class="product-cat">${p.category === 'dog' ? 'DOG CARE' : p.category === 'cat' ? 'CAT CARE' : p.category === 'bird' ? 'BIRD CARE' : 'PET ESSENTIALS'}</span>
                                 <h3 class="product-title">${p.name}</h3>
+                                <p class="product-description">${p.category === 'dog' ? 'Everyday nourishment and treats for your canine companion.' : p.category === 'cat' ? 'A tasty choice for curious cats and their daily routine.' : p.category === 'bird' ? 'A simple staple for your feathered companion.' : 'A useful everyday choice for your pet.'}</p>
                                 <div class="product-meta">
                                     <span class="product-price">${formatCurrency(p.price)}</span>
                                     <button class="add-btn" onclick="app.addToCart(${p.id})" ${isOutOfStock ? 'disabled' : ''}>
@@ -1726,7 +1753,7 @@
                         const newId = state.products.length > 0 ? Math.max(...state.products.map(p => p.id)) + 1 : 1;
                         // If input is empty, generate random image. Otherwise use input.
                         if (!finalImg) {
-                            finalImg = `https://picsum.photos/seed/${name.replace(/\s/g,'')}/300/200`;
+                            finalImg = '';
                         }
                         state.products.push({ id: newId, name, category, price, costPrice, stock, img: finalImg });
                         showToast('Product added', 'success');
