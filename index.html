@@ -674,6 +674,20 @@
         @media(max-width:768px){.store-benefits{gap:8px;margin:-.4rem 0 2rem}.store-benefit{padding:12px 10px;gap:8px}.store-benefit>span:first-child{width:32px;height:32px;flex-basis:32px}.store-benefit strong{font-size:.75rem}.store-benefit small{font-size:.65rem}.product-description{font-size:.72rem}}
         @media(max-width:480px){.store-benefits{grid-template-columns:1fr;gap:8px}.store-benefit{padding:10px 12px}.store-benefit small{font-size:.7rem}.catalog-heading{margin-bottom:1rem}.product-description{min-height:0;font-size:.69rem}.product-art span{font-size:3.5rem}}
         @media(max-width:380px){.product-grid{grid-template-columns:1fr}.product-img-container{height:205px}}
+        /* --- SITE FOOTER --- */
+        .site-footer{background:#142d25;color:#e8f1eb;margin-top:4rem}
+        .footer-inner{max-width:1200px;margin:0 auto;padding:3rem 1.5rem 1.5rem;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:2.5rem}
+        .footer-brand{font-size:1.35rem;font-weight:700;color:#fff;letter-spacing:-.03em}
+        .footer-brand span{color:#7dd3a9}
+        .footer-copy{max-width:340px;margin-top:.8rem;color:#b8c9bf;font-size:.86rem;line-height:1.7}
+        .footer-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.13em;color:#9ed5b5;margin-bottom:1rem}
+        .footer-links{display:grid;gap:.65rem;justify-items:start}
+        .footer-links button{padding:0;border:0;background:none;color:#d6e2da;font:inherit;font-size:.86rem;cursor:pointer}
+        .footer-links button:hover{color:#8be0b4;text-decoration:underline}
+        .footer-bottom{max-width:1200px;margin:0 auto;padding:1rem 1.5rem 1.4rem;border-top:1px solid rgba(255,255,255,.13);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;color:#aebfb5;font-size:.76rem}
+        @media(max-width:700px){.footer-inner{grid-template-columns:1fr 1fr;gap:2rem;padding-top:2.5rem}.footer-brand-block{grid-column:1/-1}}
+        @media(max-width:420px){.footer-inner{grid-template-columns:1fr;gap:1.5rem}.footer-brand-block{grid-column:auto}.footer-bottom{flex-direction:column;gap:.35rem}}
+
 
     </style>
 </head>
@@ -987,6 +1001,35 @@
         </section>
 
     </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand-block">
+                <div class="footer-brand">🐾 Paws <span>&amp;</span> Feasts</div>
+                <p class="footer-copy">Thoughtful food and everyday essentials for the pets who make life better. Browse the collection and find something for your companion.</p>
+            </div>
+            <div>
+                <h2 class="footer-title">Explore</h2>
+                <div class="footer-links">
+                    <button type="button" onclick="app.navigate('shop')">Shop all products</button>
+                    <button type="button" onclick="app.filterProducts({target:document.querySelector('.filter-btn'),currentTarget:document.querySelector('.filter-btn')},'dog');app.navigate('shop')">Dog food</button>
+                    <button type="button" onclick="app.filterProducts({target:document.querySelectorAll('.filter-btn')[2],currentTarget:document.querySelectorAll('.filter-btn')[2]},'cat');app.navigate('shop')">Cat food</button>
+                    <button type="button" onclick="app.filterProducts({target:document.querySelectorAll('.filter-btn')[3],currentTarget:document.querySelectorAll('.filter-btn')[3]},'bird');app.navigate('shop')">Bird seed</button>
+                </div>
+            </div>
+            <div>
+                <h2 class="footer-title">Your account</h2>
+                <div class="footer-links">
+                    <button type="button" onclick="app.navigate('cart')">Shopping cart</button>
+                    <button type="button" onclick="app.handleAccountNav()">Login / My account</button>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© <span id="footer-year"></span> Paws &amp; Feasts. All rights reserved.</span>
+            <span>Made for pets and the people who love them.</span>
+        </div>
+    </footer>
 
     <!-- MODAL: Product -->
     <div class="modal-overlay" id="product-modal">
@@ -1859,6 +1902,9 @@
                     els.toastContainer.appendChild(toast);
                     setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
                 }
+
+                const footerYear = document.getElementById('footer-year');
+                if (footerYear) footerYear.textContent = new Date().getFullYear();
 
                 updateNavUI();
                 
