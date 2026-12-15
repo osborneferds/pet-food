@@ -1012,7 +1012,7 @@
                 <h2 class="footer-title">Explore</h2>
                 <div class="footer-links">
                     <button type="button" onclick="app.navigate('shop')">Shop all products</button>
-                    <button type="button" onclick="app.filterProducts({target:document.querySelector('.filter-btn'),currentTarget:document.querySelector('.filter-btn')},'dog');app.navigate('shop')">Dog food</button>
+                    <button type="button" onclick="app.filterProducts({target:document.querySelectorAll('.filter-btn')[1],currentTarget:document.querySelectorAll('.filter-btn')[1]},'dog');app.navigate('shop')">Dog food</button>
                     <button type="button" onclick="app.filterProducts({target:document.querySelectorAll('.filter-btn')[2],currentTarget:document.querySelectorAll('.filter-btn')[2]},'cat');app.navigate('shop')">Cat food</button>
                     <button type="button" onclick="app.filterProducts({target:document.querySelectorAll('.filter-btn')[3],currentTarget:document.querySelectorAll('.filter-btn')[3]},'bird');app.navigate('shop')">Bird seed</button>
                 </div>
