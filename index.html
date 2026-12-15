@@ -777,15 +777,15 @@
                         <button class="auth-tab-btn" id="tab-register" onclick="app.switchAuthTab('register')">Register</button>
                     </div>
                     <form id="form-login" onsubmit="app.customerLogin(event)">
-                        <div class="form-group"><input type="text" id="c-username" placeholder="Username" required></div>
-                        <div class="form-group"><input type="password" id="c-password" placeholder="Password" required></div>
+                        <div class="form-group"><label for="c-username">Username</label><input type="text" id="c-username" name="username" autocomplete="username" placeholder="Enter your username" required></div>
+                        <div class="form-group"><label for="c-password">Password</label><input type="password" id="c-password" name="password" autocomplete="current-password" placeholder="Enter your password" required></div>
                         <button type="submit" class="pay-btn" style="background-color: var(--text-main);">Login</button>
                         <div class="auth-hint">Demo: user / 123</div>
                     </form>
                     <form id="form-register" onsubmit="app.customerRegister(event)" style="display: none;">
-                        <div class="form-group"><input type="text" id="r-name" placeholder="Full Name" required></div>
-                        <div class="form-group"><input type="text" id="r-username" placeholder="Choose Username" required></div>
-                        <div class="form-group"><input type="password" id="r-password" placeholder="Choose Password" required></div>
+                        <div class="form-group"><label for="r-name">Full name</label><input type="text" id="r-name" name="name" autocomplete="name" placeholder="Enter your full name" required></div>
+                        <div class="form-group"><label for="r-username">Username</label><input type="text" id="r-username" name="username" autocomplete="username" placeholder="Choose a username" required></div>
+                        <div class="form-group"><label for="r-password">Password</label><input type="password" id="r-password" name="new-password" autocomplete="new-password" placeholder="Choose a password" required></div>
                         <button type="submit" class="pay-btn" style="background-color: var(--primary);">Create Account</button>
                     </form>
                 </div>
@@ -820,8 +820,8 @@
                     <h2 style="margin-bottom: 0.5rem;">Admin Portal</h2>
                     <p>Secure access for store management.</p>
                     <form onsubmit="app.handleAdminLogin(event)">
-                        <div class="form-group"><input type="text" id="admin-username" placeholder="Username" required></div>
-                        <div class="form-group"><input type="password" id="admin-password" placeholder="Password" required></div>
+                        <div class="form-group"><label for="admin-username">Admin username</label><input type="text" id="admin-username" name="username" autocomplete="username" placeholder="Enter admin username" required></div>
+                        <div class="form-group"><label for="admin-password">Password</label><input type="password" id="admin-password" name="password" autocomplete="current-password" placeholder="Enter admin password" required></div>
                         <button type="submit" class="pay-btn" style="background-color: var(--text-main);">Access Dashboard</button>
                         <div class="auth-hint">Default: admin / admin123</div>
                     </form>
@@ -1228,7 +1228,7 @@
                                         ${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
                                     </button>
                                 </div>
-                                <small style="color: ${remainingStock < 5 ? 'var(--danger)' : 'var(--text-light)'}; font-size: 0.8rem; margin-top: 10px; display: block;">${remainingStock} items left</small>
+                                <small class="stock-note ${remainingStock < 5 ? 'stock-note-low' : ''}">${isOutOfStock ? 'Currently unavailable' : remainingStock < 5 ? 'Only ' + remainingStock + ' left' : 'In stock'}</small>
                             </div>`;
                         els.productGrid.appendChild(card);
                     });
