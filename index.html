@@ -656,6 +656,20 @@
         .product-description{font-size:.78rem;line-height:1.5;color:#81786f;margin:.15rem 0 1.05rem;min-height:2.35em}
         .product-cat{font-size:.66rem;letter-spacing:.13em}.product-title{min-height:0;margin:.25rem 0 .35rem}.product-meta{gap:10px}
         .stock-note{display:block;margin-top:.7rem;font-size:.7rem;color:#6f806b}.stock-note-low{color:#a65335}
+        .details-btn{display:block;width:100%;margin-top:12px;padding:9px 14px;border:1px solid #d9e5dc;border-radius:999px;background:#f7fbf8;color:#176b4e;font:600 .82rem var(--font-family);cursor:pointer;transition:var(--transition)}
+        .details-btn:hover{background:var(--primary-light);border-color:var(--primary)}
+        .product-detail-hero{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:22px;align-items:center;margin-bottom:22px}
+        .product-detail-image{width:100%;height:210px;object-fit:contain;border-radius:14px;background:#f7f5f1}
+        .product-detail-art{height:210px;display:grid;place-items:center;border-radius:14px;background:#f4eadf;font-size:5rem}
+        .detail-category{font-size:.7rem;letter-spacing:.14em;font-weight:700;color:var(--primary)}
+        .detail-price{font-size:1.65rem;font-weight:700;margin-top:8px}
+        .detail-description{color:var(--text-muted);font-size:.9rem;margin-top:8px}
+        .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .detail-item{padding:13px;border:1px solid #edf0ed;border-radius:12px;background:#fbfcfb}
+        .detail-item strong{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#68756d;margin-bottom:5px}
+        .detail-item span{font-size:.87rem;white-space:pre-wrap;overflow-wrap:anywhere}
+        .detail-section-title{font-size:1rem;margin:20px 0 10px}
+        @media(max-width:560px){.product-detail-hero{grid-template-columns:1fr}.product-detail-image,.product-detail-art{height:170px}.detail-grid{grid-template-columns:1fr}}
         .product-results{min-height:1.4em}
         @media(max-width:768px){.store-benefits{gap:8px;margin:-.4rem 0 2rem}.store-benefit{padding:12px 10px;gap:8px}.store-benefit>span:first-child{width:32px;height:32px;flex-basis:32px}.store-benefit strong{font-size:.75rem}.store-benefit small{font-size:.65rem}.product-description{font-size:.72rem}}
         @media(max-width:480px){.store-benefits{grid-template-columns:1fr;gap:8px}.store-benefit{padding:10px 12px}.store-benefit small{font-size:.7rem}.catalog-heading{margin-bottom:1rem}.product-description{min-height:0;font-size:.69rem}.product-art span{font-size:3.5rem}}
@@ -1002,12 +1016,25 @@
                 <div class="form-group"><label>Selling Price</label><input type="number" id="p-price" step="0.01" min="0" required></div>
                 <div class="form-group"><label>Cost Price</label><input type="number" id="p-cost" step="0.01" min="0" required placeholder="What you paid for it"></div>
                 <div class="form-group"><label>Stock Quantity</label><input type="number" id="p-stock" min="0" required></div>
+                <div class="form-group"><label>Product Description</label><textarea id="p-description" rows="3" placeholder="Describe the product and its intended use"></textarea></div>
+                <div class="form-group"><label>Pack Size / Weight</label><input type="text" id="p-size" placeholder="e.g. 2 kg, 500 g, 12 cans"></div>
+                <div class="form-group"><label>Ingredients</label><textarea id="p-ingredients" rows="2" placeholder="List ingredients from the product packaging"></textarea></div>
+                <div class="form-group"><label>Nutrition / Analysis</label><textarea id="p-nutrition" rows="2" placeholder="Enter verified nutritional information"></textarea></div>
+                <div class="form-group"><label>Feeding Guidance</label><textarea id="p-feeding" rows="2" placeholder="Enter manufacturer feeding instructions"></textarea></div>
+                <div class="form-group"><label>Delivery Information</label><textarea id="p-delivery" rows="2" placeholder="Delivery area, timing, or collection details"></textarea></div>
                 
                 <div class="modal-actions">
                     <button type="button" class="btn-cancel" onclick="app.closeModal('product-modal')">Cancel</button>
                     <button type="submit" class="pay-btn" style="background-color: var(--primary);">Save Product</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Product Details -->
+    <div class="modal-overlay" id="product-detail-modal" role="dialog" aria-modal="true" aria-label="Product details">
+        <div class="modal" style="max-width:760px">
+            <div id="product-detail-content"></div>
         </div>
     </div>
 
@@ -1255,10 +1282,39 @@
                                         ${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
                                     </button>
                                 </div>
+                                <button class="details-btn" type="button" onclick="app.viewProductDetails(${p.id})">View product details</button>
                                 <small class="stock-note ${remainingStock < 5 ? 'stock-note-low' : ''}">${isOutOfStock ? 'Currently unavailable' : remainingStock < 5 ? 'Only ' + remainingStock + ' left' : 'In stock'}</small>
                             </div>`;
                         els.productGrid.appendChild(card);
                     });
+                }
+
+                function viewProductDetails(id) {
+                    const product = state.products.find(p => p.id == id);
+                    if (!product) return;
+                    const category = product.category === 'dog' ? 'DOG CARE' : product.category === 'cat' ? 'CAT CARE' : product.category === 'bird' ? 'BIRD CARE' : 'PET ESSENTIALS';
+                    const imageHtml = product.img
+                        ? `<img class="product-detail-image" src="${product.img}" alt="${product.name}" onerror="this.outerHTML='<div class=&quot;product-detail-art&quot;>🐾</div>'">`
+                        : `<div class="product-detail-art">${product.category === 'dog' ? '🐕' : product.category === 'cat' ? '🐈' : product.category === 'bird' ? '🐦' : '🐾'}</div>`;
+                    const value = (field) => product[field] && String(product[field]).trim() ? product[field] : 'Not provided by store';
+                    document.getElementById('product-detail-content').innerHTML = `
+                        <div class="product-detail-hero">
+                            ${imageHtml}
+                            <div><span class="detail-category">${category}</span><h2 style="margin:6px 0 0;border:0;padding:0">${product.name}</h2>
+                            <p class="detail-description">${value('description')}</p><div class="detail-price">${formatCurrency(product.price)}</div>
+                            <p class="stock-note">${product.stock > 0 ? (product.stock < 5 ? 'Limited stock: ' + product.stock + ' available' : 'In stock') : 'Currently out of stock'}</p></div>
+                        </div>
+                        <h3 class="detail-section-title">Product information</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item"><strong>Pack size / weight</strong><span>${value('size')}</span></div>
+                            <div class="detail-item"><strong>Ingredients</strong><span>${value('ingredients')}</span></div>
+                            <div class="detail-item"><strong>Nutrition / analysis</strong><span>${value('nutrition')}</span></div>
+                            <div class="detail-item"><strong>Feeding guidance</strong><span>${value('feedingGuide')}</span></div>
+                        </div>
+                        <h3 class="detail-section-title">Delivery information</h3>
+                        <div class="detail-item"><span>${value('deliveryInfo')}</span></div>
+                        <div class="modal-actions"><button class="btn-cancel" type="button" onclick="app.closeModal('product-detail-modal')">Close</button><button class="pay-btn" style="width:auto;margin:0;padding:10px 22px" type="button" onclick="app.closeModal('product-detail-modal');app.addToCart(${product.id})" ${product.stock <= 0 ? 'disabled' : ''}>Add to Cart</button></div>`;
+                    document.getElementById('product-detail-modal').classList.add('open');
                 }
 
                 function searchProducts(value) {
@@ -1699,6 +1755,12 @@
                         priceInput.value = product.price;
                         costInput.value = product.costPrice || 0;
                         stockInput.value = product.stock;
+                        document.getElementById('p-description').value = product.description || '';
+                        document.getElementById('p-size').value = product.size || '';
+                        document.getElementById('p-ingredients').value = product.ingredients || '';
+                        document.getElementById('p-nutrition').value = product.nutrition || '';
+                        document.getElementById('p-feeding').value = product.feedingGuide || '';
+                        document.getElementById('p-delivery').value = product.deliveryInfo || '';
                         
                         // Populate Image Input and Preview
                         imgInput.value = product.img;
@@ -1729,6 +1791,12 @@
                     const price = parseFloat(document.getElementById('p-price').value);
                     const costPrice = parseFloat(document.getElementById('p-cost').value);
                     const stock = parseInt(document.getElementById('p-stock').value);
+                    const description = document.getElementById('p-description').value.trim();
+                    const size = document.getElementById('p-size').value.trim();
+                    const ingredients = document.getElementById('p-ingredients').value.trim();
+                    const nutrition = document.getElementById('p-nutrition').value.trim();
+                    const feedingGuide = document.getElementById('p-feeding').value.trim();
+                    const deliveryInfo = document.getElementById('p-delivery').value.trim();
                     
                     // Handle Image URL Logic
                     const inputImg = document.getElementById('p-img').value.trim();
@@ -1747,6 +1815,7 @@
                         product.costPrice = costPrice; 
                         product.stock = stock; 
                         product.img = finalImg;
+                        Object.assign(product, { description, size, ingredients, nutrition, feedingGuide, deliveryInfo });
                         showToast('Product updated', 'success');
                     } else {
                         // ADD MODE
@@ -1755,7 +1824,7 @@
                         if (!finalImg) {
                             finalImg = '';
                         }
-                        state.products.push({ id: newId, name, category, price, costPrice, stock, img: finalImg });
+                        state.products.push({ id: newId, name, category, price, costPrice, stock, img: finalImg, description, size, ingredients, nutrition, feedingGuide, deliveryInfo });
                         showToast('Product added', 'success');
                     }
                     closeModal('product-modal');
@@ -1799,7 +1868,7 @@
                 return {
                     navigate, filterProducts, searchProducts, addToCart, updateCartQty, 
                     startCheckout, selectPaymentMethod, processPayment,
-                    switchAdminTab, deleteProduct, openProductModal, closeModal, handleProductSubmit,
+                    switchAdminTab, deleteProduct, openProductModal, closeModal, handleProductSubmit, viewProductDetails,
                     handleAccountNav, switchAuthTab, customerLogin, customerRegister, customerLogout,
                     handleAdminLogin, adminLogout,
                     // Exposed Admin Functions
