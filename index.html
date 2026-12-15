@@ -687,6 +687,14 @@
         .footer-bottom{max-width:1200px;margin:0 auto;padding:1rem 1.5rem 1.4rem;border-top:1px solid rgba(255,255,255,.13);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;color:#aebfb5;font-size:.76rem}
         @media(max-width:700px){.footer-inner{grid-template-columns:1fr 1fr;gap:2rem;padding-top:2.5rem}.footer-brand-block{grid-column:1/-1}}
         @media(max-width:420px){.footer-inner{grid-template-columns:1fr;gap:1.5rem}.footer-brand-block{grid-column:auto}.footer-bottom{flex-direction:column;gap:.35rem}}
+        .info-demo-banner{display:flex;gap:.65rem;align-items:flex-start;padding:.85rem 1rem;margin-bottom:1.5rem;border:1px solid #f4d28b;background:#fff8e7;border-radius:10px;color:#75521b;font-size:.8rem;line-height:1.5}
+        .info-demo-banner strong{white-space:nowrap;font-size:.72rem;letter-spacing:.08em}
+        .info-page-modal h2{margin-bottom:.65rem}
+        .info-page-modal h3{font-size:1rem;color:var(--text-main);margin:1.35rem 0 .35rem}
+        .info-page-modal p,.info-page-modal li{color:var(--text-muted);font-size:.9rem;line-height:1.75}
+        .info-page-modal ul{padding-left:1.25rem;margin:.4rem 0}
+        .info-page-modal .info-lead{margin-bottom:1rem}
+
 
 
     </style>
@@ -1023,6 +1031,15 @@
                     <button type="button" onclick="app.navigate('cart')">Shopping cart</button>
                     <button type="button" onclick="app.handleAccountNav()">Login / My account</button>
                 </div>
+                <h2 class="footer-title" style="margin-top:1.4rem">Help &amp; policies</h2>
+                <div class="footer-links">
+                    <button type="button" onclick="app.openInfoPage('contact')">Contact &amp; support</button>
+                    <button type="button" onclick="app.openInfoPage('delivery')">Delivery information</button>
+                    <button type="button" onclick="app.openInfoPage('returns')">Returns &amp; refunds</button>
+                    <button type="button" onclick="app.openInfoPage('faq')">Frequently asked questions</button>
+                    <button type="button" onclick="app.openInfoPage('privacy')">Privacy policy</button>
+                    <button type="button" onclick="app.openInfoPage('terms')">Terms &amp; conditions</button>
+                </div>
             </div>
         </div>
         <div class="footer-bottom">
@@ -1134,6 +1151,17 @@
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" onclick="app.closeModal('view-invoice-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEMO: Customer information and policy pages -->
+    <div class="modal-overlay" id="info-page-modal" role="dialog" aria-modal="true" aria-labelledby="info-page-title">
+        <div class="modal info-page-modal" style="max-width:760px">
+            <div class="info-demo-banner"><strong>DEMO CONTENT</strong><span>Sample store information only. Confirm and replace all details before launch.</span></div>
+            <div id="info-page-content"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="app.closeModal('info-page-modal')">Close</button>
             </div>
         </div>
     </div>
@@ -1824,6 +1852,38 @@
                     document.getElementById('product-modal').classList.add('open');
                 }
 
+                function openInfoPage(page) {
+                    const pages = {
+                        contact: {
+                            title: 'Contact & Customer Support',
+                            body: '<p class="info-lead">We are here to help with product questions, order updates and general enquiries.</p><h3>Demo contact details</h3><p><strong>Email:</strong> demo@pawsandfeasts.example</p><p><strong>Support hours:</strong> Monday–Friday, 9:00 AM–5:00 PM (sample hours)</p><p><strong>Phone:</strong> To be provided by the store owner.</p><h3>Before launch</h3><p>Replace the example email and support hours with monitored, verified business contact details. The .example address is intentionally non-deliverable.</p>'
+                        },
+                        delivery: {
+                            title: 'Delivery Information',
+                            body: '<p class="info-lead">This sample page explains the delivery information customers should see before placing an order.</p><h3>Coverage area</h3><p>Delivery locations: To be confirmed by the store owner.</p><h3>Processing and delivery times</h3><p>Order processing time, delivery estimates and cut-off times must be confirmed before publication.</p><h3>Delivery fees</h3><p>Fees, free-delivery thresholds and any remote-area surcharges: To be confirmed.</p><h3>Order updates</h3><p>Explain how customers will receive order confirmation, dispatch notices and delivery updates once these processes are configured.</p>'
+                        },
+                        returns: {
+                            title: 'Returns & Refunds',
+                            body: '<p class="info-lead">Publish a clear, lawful returns policy that reflects the products sold and the consumer rules in the locations where the store operates.</p><h3>Damaged or incorrect orders</h3><p>Tell customers how quickly to report a damaged, missing or incorrect item, and what evidence may be needed.</p><h3>Food and hygiene products</h3><p>State the store policy for opened, used, perishable or incorrectly stored pet food. Do not imply that statutory consumer rights are waived.</p><h3>Refund method and timing</h3><p>Confirm the available refund methods, processing times and who pays return delivery costs before launch.</p><h3>Contact</h3><p>Use the verified customer support contact details shown on the Contact page.</p>'
+                        },
+                        faq: {
+                            title: 'Frequently Asked Questions',
+                            body: '<h3>How do I place an order?</h3><p>Browse the catalogue, add products to your cart and follow the checkout steps. This website currently demonstrates the storefront flow; live order processing is not connected.</p><h3>Can I change or cancel an order?</h3><p>Contact the store as soon as possible. The final cancellation window must be confirmed by the store owner.</p><h3>Are product ingredients and nutrition details verified?</h3><p>Check the product packaging and manufacturer information. Store listings should only contain verified product details.</p><h3>How can I track my delivery?</h3><p>Delivery tracking is not currently connected in this demo. Add the real tracking process when the fulfilment workflow is ready.</p><h3>How do I contact support?</h3><p>Open the Contact &amp; Customer Support page for the sample contact section.</p>'
+                        },
+                        privacy: {
+                            title: 'Privacy Policy',
+                            body: '<p class="info-lead">This is a structure preview, not a complete privacy notice or legal document.</p><h3>Information collected</h3><p>Document the exact customer information collected, such as name, email, phone number, delivery address and order history.</p><h3>How information is used</h3><p>Explain the purposes for processing customer data, including order fulfilment, support, account management and legally required records.</p><h3>Sharing and service providers</h3><p>Identify actual payment, hosting, analytics, delivery and messaging providers, and describe what data each receives.</p><h3>Retention and customer rights</h3><p>Specify retention periods, security practices, applicable customer rights and how privacy requests can be submitted.</p><h3>Owner action required</h3><p>Complete this notice for the actual business, systems and applicable privacy laws before collecting real customer data.</p>'
+                        },
+                        terms: {
+                            title: 'Terms & Conditions',
+                            body: '<p class="info-lead">This is a sample layout only. Have the final terms reviewed for the business and its operating jurisdiction.</p><h3>Orders and pricing</h3><p>Explain when an order is accepted, how pricing errors are handled, which currency applies and whether taxes are included.</p><h3>Product information</h3><p>Describe how product descriptions, pack sizes, availability and manufacturer information are maintained.</p><h3>Payments</h3><p>List only payment methods that are genuinely enabled. The current checkout is a demonstration and does not process real payments.</p><h3>Delivery, returns and liability</h3><p>Link to the final delivery and returns policies, and describe responsibilities without limiting rights that cannot legally be excluded.</p><h3>Business identity</h3><p>Add the legal business name, registered address and verified contact details before publication.</p>'
+                        }
+                    };
+                    const selected = pages[page] || pages.faq;
+                    document.getElementById('info-page-content').innerHTML = '<h2 id="info-page-title">' + selected.title + '</h2>' + selected.body;
+                    document.getElementById('info-page-modal').classList.add('open');
+                }
+
                 function closeModal(modalId) { document.getElementById(modalId).classList.remove('open'); }
 
                 function handleProductSubmit(e) {
@@ -1919,7 +1979,7 @@
                     handleAdminLogin, adminLogout,
                     // Exposed Admin Functions
                     openCreateInvoiceModal, addLineItemToInvoice, removeTempInvoiceItem, finalizeManualInvoice, printInvoice, viewInvoiceDetails,
-                    handlePasswordChange, handleCurrencyChange
+                    handlePasswordChange, handleCurrencyChange, openInfoPage
                 };
             })();
 
