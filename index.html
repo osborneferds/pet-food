@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shop quality pet food and treats for dogs, cats, and birds at Paws & Feasts. Browse products, manage a cart, and explore a retail admin demo.">
+    <meta name="theme-color" content="#059669">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Paws & Feasts | Pet Food Store">
+    <meta property="og:description" content="Quality food and treats for the pets you love.">
+    <meta name="robots" content="index, follow">
     <title>Paws & Feasts | Premium Pet Food Store</title>
     <!-- Modern Google Font -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -180,6 +186,10 @@
         .filter-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
         .filter-btn.active { background: var(--text-main); color: var(--white); border-color: var(--text-main); }
 
+        .product-search { max-width: 560px; margin: 0 auto 1.5rem; display: flex; gap: 10px; }
+        .product-search input { width: 100%; padding: 14px 18px; border: 1px solid #d1d5db; border-radius: var(--radius-full); font: inherit; background: var(--white); }
+        .product-search input:focus { outline: 3px solid rgba(5,150,105,.16); border-color: var(--primary); }
+        .product-results { text-align: center; color: var(--text-muted); font-size: .9rem; margin: -0.5rem 0 1.5rem; }
         .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
         
         .product-card { 
@@ -484,6 +494,10 @@
                 <h1>Premium Nutrition for Your Best Friend</h1>
                 <p>Organic, healthy, and delicious food for dogs, cats, and more.</p>
             </div>
+            <div class="product-search">
+                <input id="product-search" type="search" placeholder="Search pet food and treats..." aria-label="Search products" autocomplete="off">
+            </div>
+            <p class="product-results" id="product-results" aria-live="polite"></p>
             <div class="filters" id="category-filters">
                 <button class="filter-btn active" onclick="app.filterProducts(event, 'all')">All Products</button>
                 <button class="filter-btn" onclick="app.filterProducts(event, 'dog')">Dog Food</button>
@@ -875,6 +889,7 @@
                     cart: [],
                     invoices: [],
                     currentFilter: 'all',
+                    searchQuery: '',
                     isAdminLoggedIn: false,
                     currentUser: null,
                     users: [{ id: 101, username: 'user', password: '123', name: 'John Doe' }],
@@ -1011,7 +1026,14 @@
 
                 function renderShop() {
                     els.productGrid.innerHTML = '';
-                    const filtered = state.currentFilter === 'all' ? state.products : state.products.filter(p => p.category === state.currentFilter);
+                    const query = state.searchQuery.trim().toLowerCase();
+                    const filtered = state.products.filter(p => {
+                        const matchesCategory = state.currentFilter === 'all' || p.category === state.currentFilter;
+                        const matchesSearch = !query || `${p.name} ${p.category}`.toLowerCase().includes(query);
+                        return matchesCategory && matchesSearch;
+                    });
+                    const resultsLabel = document.getElementById('product-results');
+                    if (resultsLabel) resultsLabel.textContent = `${filtered.length} product${filtered.length === 1 ? '' : 's'} found`;
                     if (filtered.length === 0) return els.productGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">No products found.</p>';
 
                     filtered.forEach(p => {
@@ -1039,6 +1061,11 @@
                             </div>`;
                         els.productGrid.appendChild(card);
                     });
+                }
+
+                function searchProducts(value) {
+                    state.searchQuery = value;
+                    renderShop();
                 }
 
                 function addToCart(productId) {
@@ -1570,7 +1597,7 @@
                 navigate('shop');
 
                 return {
-                    navigate, filterProducts, addToCart, updateCartQty, 
+                    navigate, filterProducts, searchProducts, addToCart, updateCartQty, 
                     startCheckout, selectPaymentMethod, processPayment,
                     switchAdminTab, deleteProduct, openProductModal, closeModal, handleProductSubmit,
                     handleAccountNav, switchAuthTab, customerLogin, customerRegister, customerLogout,
@@ -1583,6 +1610,8 @@
 
             // Attach to window for HTML onclick access
             window.app = app;
+            const productSearch = document.getElementById("product-search");
+            if (productSearch) productSearch.addEventListener("input", event => app.searchProducts(event.target.value));
         });
     </script>
 </body>
