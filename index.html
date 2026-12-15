@@ -615,6 +615,32 @@
             *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
 
+
+        /* STOREFRONT DESIGN REFINEMENTS */
+        :root{--primary:#b85f3d;--primary-hover:#98482d;--primary-light:#f5e6df;--secondary:#c69a45;--secondary-hover:#a77d32;--bg-body:#f7f3ed;--bg-card:#fffdf9;--text-main:#292724;--text-muted:#746e66;--text-light:#9a9288;--success:#4f8065;--radius:14px;--radius-lg:22px;--shadow-sm:0 2px 8px rgba(48,35,25,.05);--shadow:0 8px 24px rgba(48,35,25,.07);--shadow-md:0 16px 38px rgba(48,35,25,.12);--shadow-lg:0 22px 48px rgba(48,35,25,.16)}
+        body{background:var(--bg-body);color:var(--text-main)}header{background:rgba(255,253,249,.95);border-bottom-color:rgba(70,50,35,.09)}
+        .logo{color:var(--primary)}.nav-btn:hover{background:var(--primary-light);color:var(--primary)}.nav-btn.active{background:var(--primary);color:#fff}
+        .hero{text-align:left;padding:clamp(2.8rem,7vw,5.5rem) clamp(1.5rem,6vw,5rem);background:radial-gradient(circle at 85% 20%,rgba(222,177,124,.24),transparent 28%),linear-gradient(118deg,#292724 0%,#44352e 58%,#76503e 100%);border-radius:26px;min-height:330px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+        .hero::before{width:330px;height:330px;top:auto;bottom:-220px;right:-65px;background:rgba(255,255,255,.055)}
+        .hero h1{max-width:680px;font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.12;letter-spacing:-.04em;margin:.7rem 0 1rem}
+        .hero p{margin:0;max-width:540px;font-size:1.05rem;color:rgba(255,255,255,.82)}
+        .hero-eyebrow{color:#e8bd82;font-size:.75rem;font-weight:700;letter-spacing:.18em}
+        .hero-cta{margin-top:1.7rem;border:0;border-radius:999px;padding:13px 21px;background:#f4e4d7;color:#342a24;font:inherit;font-weight:700;cursor:pointer;transition:var(--transition)}
+        .hero-cta:hover{background:#fff;transform:translateY(-2px)}.hero-cta span{margin-left:8px}.hero-note{margin-top:1rem;font-size:.78rem;color:rgba(255,255,255,.62);letter-spacing:.04em}
+        .product-search input{background:#fffdf9;border-color:#e5dcd2}.product-search input:focus{outline:3px solid rgba(184,95,61,.16);border-color:var(--primary)}
+        .filters{justify-content:flex-start;gap:9px}.filter-btn{background:#fffdf9;border-color:#e9e0d7;color:#625b53}.filter-btn.active{background:#292724;border-color:#292724;color:#fff}
+        .product-grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px}.product-card{border:1px solid #eee6de;box-shadow:0 5px 18px rgba(48,35,25,.055)}.product-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+        .product-img-container{height:205px;background:#eee7df}.product-info{padding:1.25rem}.product-cat{color:var(--primary);letter-spacing:.09em}.product-title{min-height:2.6em}.product-price{color:#292724}
+        .add-btn,.btn-primary,.pay-btn{background:var(--primary)}.add-btn:hover,.btn-primary:hover,.pay-btn:hover{background:var(--primary-hover)}.add-btn{box-shadow:none}
+        .pm-selector{gap:12px}.pm-card{appearance:none;color:var(--text-main);font:inherit;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:112px}.pm-icon{font-size:2rem}
+        .pm-card.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+        .pm-card:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(184,95,61,.28);outline-offset:2px}
+        .cart-container,.payment-methods,.payment-summary,.auth-card,.settings-card,.data-table{border-color:#eee6de}.data-table th{background:#f5f0e9}.data-table tr:hover td{background:#fbf7f1}.auth-card{background:#fffdf9}.auth-hint{background:#f5f0e9}
+        .admin-tabs{gap:8px}.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+        @media(max-width:768px){.hero{min-height:300px}.hero h1{font-size:clamp(2rem,8vw,2.8rem)}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.product-img-container{height:165px}.product-info{padding:.9rem}.product-meta{align-items:flex-start;flex-direction:column;gap:10px}.add-btn{width:100%}.admin-header-actions{flex-wrap:wrap}}
+        @media(max-width:480px){.navbar{padding:.8rem 1rem;align-items:flex-start;flex-direction:column;gap:8px}.nav-links{width:100%;gap:4px;justify-content:space-between}.nav-btn{padding:8px 10px;font-size:.82rem}.container{padding:0 1rem;margin:1.2rem auto}.hero{padding:2.3rem 1.35rem;border-radius:19px}.hero p{font-size:.95rem}.product-title{font-size:.9rem}.product-img-container{height:140px}.product-price{font-size:1rem}.payment-wrapper{grid-template-columns:1fr}.settings-container{grid-template-columns:1fr}}
+        @media(max-width:350px){.product-grid{grid-template-columns:1fr}.product-img-container{height:205px}}
+
     </style>
 </head>
 <body>
@@ -639,8 +665,11 @@
         <!-- 1. SHOP VIEW -->
         <section id="view-shop" class="view-section active">
             <div class="hero">
-                <h1>Premium Nutrition for Your Best Friend</h1>
-                <p>Organic, healthy, and delicious food for dogs, cats, and more.</p>
+                <span class="hero-eyebrow">NOURISH EVERY MOMENT</span>
+                <h1>Better food. Happier pets.</h1>
+                <p>Thoughtfully selected food and treats for the companions who make life better.</p>
+                <button class="hero-cta" type="button" onclick="document.getElementById('category-filters').scrollIntoView({behavior:'smooth',block:'center'})">Explore the collection <span aria-hidden="true">→</span></button>
+                <span class="hero-note">For dogs · cats · birds</span>
             </div>
             <div class="product-search">
                 <input id="product-search" type="search" placeholder="Search pet food and treats..." aria-label="Search products" autocomplete="off">
@@ -679,14 +708,8 @@
                     <div class="payment-methods">
                         <h3 style="margin-bottom: 20px; font-size: 1.2rem;">Select Payment Method</h3>
                         <div class="pm-selector">
-                            <div class="pm-card active" onclick="app.selectPaymentMethod('visa')" id="pm-card-visa">
-                                <div>💳</div>
-                                <div>Card</div>
-                            </div>
-                            <div class="pm-card" onclick="app.selectPaymentMethod('gcash')" id="pm-card-gcash">
-                                <div>📱</div>
-                                <div>GCash</div>
-                            </div>
+                            <button type="button" class="pm-card active" onclick="app.selectPaymentMethod('visa')" id="pm-card-visa" aria-pressed="true"><span class="pm-icon" aria-hidden="true">💳</span><span>Card</span></button>
+                            <button type="button" class="pm-card" onclick="app.selectPaymentMethod('gcash')" id="pm-card-gcash" aria-pressed="false"><span class="pm-icon" aria-hidden="true">📱</span><span>GCash</span></button>
                         </div>
 
                         <!-- Visa Form -->
@@ -1194,7 +1217,7 @@
                         card.className = 'product-card';
                         card.innerHTML = `
                             <div class="product-img-container">
-                                <img src="${p.img}" class="product-img" alt="${p.name}">
+                                <img src="${p.img}" class="product-img" alt="${p.name}" loading="lazy" decoding="async">
                             </div>
                             <div class="product-info">
                                 <span class="product-cat">${p.category}</span>
@@ -1282,8 +1305,10 @@
                 }
 
                 function selectPaymentMethod(method) {
-                    document.querySelectorAll('.pm-card').forEach(c => c.classList.remove('active'));
-                    document.getElementById(`pm-card-${method}`).classList.add('active');
+                    document.querySelectorAll('.pm-card').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
+                    const selectedCard = document.getElementById('pm-card-' + method);
+                    selectedCard.classList.add('active');
+                    selectedCard.setAttribute('aria-pressed', 'true');
                     document.querySelectorAll('.payment-form').forEach(f => f.classList.remove('active'));
                     document.getElementById(`form-${method}`).classList.add('active');
                 }
