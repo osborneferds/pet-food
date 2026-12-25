@@ -120,7 +120,7 @@ export default function HomePage() {
   return (
     <main>
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="Paws and Feasts home"><span className="brand-mark">P&F</span><span>Paws <b>&</b> Feasts</span></a>
+        <Link className="brand" href="/" aria-label="Paws and Feasts home"><span className="brand-mark">P&F</span><span>Paws <b>&</b> Feasts</span></Link>
         <nav aria-label="Main navigation">
           <a className="nav-link active" href="#shop">Shop</a>
           <a className="nav-link" href="#about">About</a>
