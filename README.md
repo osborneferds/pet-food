@@ -23,6 +23,8 @@ Set `DATABASE_URL` in `.env.local`, then apply the initial schema using your Pos
 
 ```bash
 psql "$DATABASE_URL" -f database/migrations/001_initial_schema.sql
+psql "$DATABASE_URL" -f database/migrations/002_auth_security.sql
+psql "$DATABASE_URL" -f database/migrations/003_order_indexes.sql
 ```
 
 Start the app:
@@ -64,16 +66,23 @@ The original single-page prototype is retained at `/legacy-storefront.html` in t
 - Storefront shell and product listing connected to the API
 - Original HTML prototype retained
 
-### Not yet production-enabled
-- Customer registration and secure login
-- Admin role authorization and dashboard operations
-- Transactional checkout and stock reservation
-- PayMongo payment creation and signed webhook verification
-- Authorized Vercel Blob uploads
-- Shipping-rate and courier integration
-- Automated tests, backups, monitoring, and production security review
+### Implemented on the feature branch
+- Customer registration/login with hashed passwords and signed HTTP-only sessions
+- Database-backed customer/admin authorization
+- Admin product creation and inventory listing
+- Authenticated COD checkout with transactional stock reservation
+- Customer order history and admin order monitoring
+- Audited order status updates and transactional stock restoration on eligible cancellation
+- GitHub Actions lint/build workflow
 
-Do not accept real customer orders or payments until these items are implemented and tested. No demo credentials are provided.
+### Still outstanding before production
+- PayMongo/GCash/card payment creation and signed webhook verification
+- Protected Vercel Blob image uploads
+- Courier integration and destination-specific shipping rates/coverage
+- Automated order notifications and BIR-compliant invoice workflow
+- Automated end-to-end tests, backups, monitoring and security review
+
+Do not treat the current branch as production-ready until CI passes and these remaining operational requirements are implemented.
 
 ## Deployment to Vercel
 
@@ -90,11 +99,12 @@ The original prototype included catalogue browsing, cart interactions, a checkou
 
 ## Authentication and administrator access
 
-Apply both database migrations, in order:
+Apply all three database migrations, in order:
 
 ```bash
 psql "$DATABASE_URL" -f database/migrations/001_initial_schema.sql
 psql "$DATABASE_URL" -f database/migrations/002_auth_security.sql
+psql "$DATABASE_URL" -f database/migrations/003_order_indexes.sql
 ```
 
 Set `AUTH_SECRET` to a unique random value of at least 32 characters. For example, generate one locally with `openssl rand -base64 48`. Do not paste the secret into GitHub or chat.
@@ -109,11 +119,11 @@ SET role = 'admin', updated_at = NOW()
 WHERE email = 'your-admin-email@example.com';
 ```
 
-The role is deliberately not accepted from the public registration request. Keep administrator access limited to trusted staff. The admin dashboard is available at `/admin`; it currently supports sign-in, product creation, and product listing. Product creation writes an inventory movement and audit record in the same database transaction.
+The role is deliberately not accepted from the public registration request. Keep administrator access limited to trusted staff. The admin dashboard is available at `/admin`; it supports sign-in, product creation, product listing, order monitoring, and controlled order/payment status updates. Product and order inventory changes are recorded transactionally.
 
 Login throttling currently uses database records per email and client IP. Periodically prune old rows using the cleanup statement in migration 002. Before public launch, test rate limits behind your actual hosting proxy and add monitoring/alerting.
 
-**Important:** The current checkout is not a live order/payment flow. PayMongo checkout, signed payment webhooks, order stock reservation, customer order history, image upload, shipping rules, and comprehensive automated tests remain outstanding.
+The current checkout supports Cash on Delivery only. Online payment processing, verified payment webhooks, protected image uploads, courier rates, and end-to-end tests remain outstanding.
 
 
 ## Current checkout and order operations
