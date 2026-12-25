@@ -111,4 +111,4 @@ CREATE INDEX IF NOT EXISTS orders_status_created_idx ON orders(order_status, cre
 CREATE INDEX IF NOT EXISTS inventory_product_created_idx ON inventory_movements(product_id, created_at DESC);
 
 -- Deliberately no demo administrator or customer credentials are seeded.
--- Create the first administrator through the secured setup flow added in the authentication phase.
+-- Promote a registered customer to administrator using the manual SQL documented in README.md.
