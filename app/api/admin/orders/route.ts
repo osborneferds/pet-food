@@ -75,6 +75,10 @@ export async function PATCH(request: NextRequest) {
       await client.query("ROLLBACK");
       return NextResponse.json({ error: "Refunded payment records are locked." }, { status: 409 });
     }
+    if (parsed.data.orderStatus === "cancelled" && current.order_status !== "cancelled" && current.payment_status === "paid") {
+      await client.query("ROLLBACK");
+      return NextResponse.json({ error: "A paid order cannot be cancelled until its payment is refunded through the payment provider." }, { status: 409 });
+    }
     if (parsed.data.paymentStatus === "paid" && current.payment_method !== "cod") {
       await client.query("ROLLBACK");
       return NextResponse.json({ error: "Online payments must be confirmed by a verified payment webhook." }, { status: 409 });
