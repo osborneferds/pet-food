@@ -6,6 +6,12 @@ type Product = {
   id: string; name: string; sku: string | null; category: string;
   price: string; stock_quantity: number; is_active: boolean;
 };
+type AdminOrder = {
+  id: string; order_number: number; customer_name: string; customer_email: string;
+  customer_phone: string; total: string; payment_method: string;
+  payment_status: string; order_status: string; created_at: string;
+  items: { productName: string; quantity: number; lineTotal: string }[];
+};
 
 const inputStyle = {
   width: "100%", padding: "12px 13px", border: "1px solid #d9e2dc",
@@ -17,6 +23,7 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -27,12 +34,36 @@ export default function AdminPage() {
     setProducts(data.products);
   }
 
+  async function loadOrders() {
+    const response = await fetch("/api/admin/orders", { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Unable to load orders.");
+    setOrders(data.orders);
+  }
+
+  async function updateOrder(orderId: string, update: { orderStatus?: string; paymentStatus?: string }) {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/admin/orders", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, ...update })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not update order.");
+      setMessage("Order updated.");
+      await loadOrders();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not update order.");
+      await loadOrders();
+    } finally { setBusy(false); }
+  }
+
   async function checkSession() {
     const response = await fetch("/api/auth/me", { cache: "no-store" });
     const data = await response.json();
     if (data.user?.role === "admin") {
       setUser(data.user);
-      await loadProducts();
+      await Promise.all([loadProducts(), loadOrders()]);
     } else {
       setUser(null);
     }
@@ -56,7 +87,7 @@ export default function AdminPage() {
       }
       setUser(data.user);
       setPassword("");
-      await loadProducts();
+      await Promise.all([loadProducts(), loadOrders()]);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Sign-in failed.");
     } finally { setBusy(false); }
@@ -91,7 +122,7 @@ export default function AdminPage() {
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    setUser(null); setProducts([]); setMessage("Signed out.");
+    setUser(null); setProducts([]); setOrders([]); setMessage("Signed out.");
   }
 
   return (
@@ -129,6 +160,31 @@ export default function AdminPage() {
                 <label style={{ gridColumn: "1 / -1" }}>Description<textarea name="description" rows={3} maxLength={5000} style={{ ...inputStyle, display: "block", marginTop: 6 }} /></label>
                 <button disabled={busy} style={{ background: "#087b58", color: "#fff", border: 0, borderRadius: 8, padding: 13, fontWeight: 700, cursor: "pointer", gridColumn: "1 / -1" }}>{busy ? "Saving…" : "Save product"}</button>
               </form>
+            </section>
+            <section style={{ background: "#fff", border: "1px solid #e8e7df", borderRadius: 14, padding: 24, marginBottom: 22 }}>
+              <h2 style={{ marginTop: 0 }}>Customer orders ({orders.length})</h2>
+              {orders.length === 0 ? <p style={{ color: "#78827c" }}>No orders have been placed.</p> : <div style={{ display: "grid", gap: 14 }}>
+                {orders.map(order => <article key={order.id} style={{ border: "1px solid #e8e7df", borderRadius: 10, padding: 16 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12 }}>
+                    <div><strong>Order #{order.order_number}</strong><p style={{ margin: "5px 0", color: "#647168" }}>{order.customer_name} · {order.customer_email} · {order.customer_phone}</p></div>
+                    <strong>₱{Number(order.total).toFixed(2)}</strong>
+                  </div>
+                  <p style={{ fontSize: 13, color: "#647168" }}>{order.items.map(item => item.productName + " × " + item.quantity).join(" · ")}</p>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+                    <label style={{ fontSize: 13 }}>Order status
+                      <select disabled={busy || order.order_status === "cancelled"} value={order.order_status} onChange={e => updateOrder(order.id, { orderStatus: e.target.value })} style={{ ...inputStyle, display: "block", marginTop: 5 }}>
+                        {["pending","confirmed","preparing","ready_to_ship","shipped","delivered","cancelled"].map(status => <option key={status} value={status}>{status.replaceAll("_"," ")}</option>)}
+                      </select>
+                    </label>
+                    <label style={{ fontSize: 13 }}>Payment
+                      <select disabled={busy || order.payment_status === "refunded" || order.payment_method !== "cod"} value={order.payment_status} onChange={e => updateOrder(order.id, { paymentStatus: e.target.value })} style={{ ...inputStyle, display: "block", marginTop: 5 }}>
+                        {["pending","paid","failed","refunded"].map(status => <option key={status} value={status}>{status}</option>)}
+                      </select>
+                    </label>
+                    <span style={{ fontSize: 12, color: "#647168" }}>Method: {order.payment_method.toUpperCase()} · {new Date(order.created_at).toLocaleString()}</span>
+                  </div>
+                </article>)}
+              </div>}
             </section>
             <section style={{ background: "#fff", border: "1px solid #e8e7df", borderRadius: 14, padding: 24 }}>
               <h2 style={{ marginTop: 0 }}>Product inventory ({products.length})</h2>
