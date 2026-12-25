@@ -173,12 +173,12 @@ export default function AdminPage() {
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
                     <label style={{ fontSize: 13 }}>Order status
                       <select disabled={busy || order.order_status === "cancelled"} value={order.order_status} onChange={e => updateOrder(order.id, { orderStatus: e.target.value })} style={{ ...inputStyle, display: "block", marginTop: 5 }}>
-                        {["pending","confirmed","preparing","ready_to_ship","shipped","delivered","cancelled"].map(status => <option key={status} value={status}>{status.replaceAll("_"," ")}</option>)}
+                        {["pending","confirmed","preparing","ready_to_ship","shipped","delivered","cancelled"].map(status => <option key={status} value={status}>{status.replace(/_/g, " ")}</option>)}
                       </select>
                     </label>
                     <label style={{ fontSize: 13 }}>Payment
                       <select disabled={busy || order.payment_status === "refunded" || order.payment_method !== "cod"} value={order.payment_status} onChange={e => updateOrder(order.id, { paymentStatus: e.target.value })} style={{ ...inputStyle, display: "block", marginTop: 5 }}>
-                        {["pending","paid","failed","refunded"].map(status => <option key={status} value={status}>{status}</option>)}
+                        {["pending","paid","failed"].map(status => <option key={status} value={status}>{status}</option>)}
                       </select>
                     </label>
                     <span style={{ fontSize: 12, color: "#647168" }}>Method: {order.payment_method.toUpperCase()} · {new Date(order.created_at).toLocaleString()}</span>
