@@ -1,0 +1,22 @@
+{
+  "name": "paws-and-feasts",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vercel dev",
+    "db:admin": "node scripts/create-admin.mjs",
+    "check": "node --check api/health.js && node --check api/products/index.js && node --check api/orders/index.js && node --check api/admin/login.js && node --check api/admin/products.js && node --check api/admin/blob-upload.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "@vercel/blob": "^3.0.0",
+    "bcryptjs": "^3.0.2",
+    "jose": "^6.1.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "vercel": "^48.0.0"
+  }
+}
