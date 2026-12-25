@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 
 type Product = {
   id: string; name: string; sku: string | null; category: string;
@@ -58,18 +59,44 @@ export default function AdminPage() {
     } finally { setBusy(false); }
   }
 
-  async function checkSession() {
-    const response = await fetch("/api/auth/me", { cache: "no-store" });
-    const data = await response.json();
-    if (data.user?.role === "admin") {
-      setUser(data.user);
-      await Promise.all([loadProducts(), loadOrders()]);
-    } else {
-      setUser(null);
-    }
-  }
+  useEffect(() => {
+    let cancelled = false;
 
-  useEffect(() => { checkSession().catch((error: Error) => setMessage(error.message)); }, []);
+    async function initializeDashboard() {
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to verify administrator session.");
+
+        if (data.user?.role !== "admin") {
+          if (!cancelled) setUser(null);
+          return;
+        }
+
+        const [productResponse, orderResponse] = await Promise.all([
+          fetch("/api/admin/products", { cache: "no-store" }),
+          fetch("/api/admin/orders", { cache: "no-store" })
+        ]);
+        const [productData, orderData] = await Promise.all([
+          productResponse.json(),
+          orderResponse.json()
+        ]);
+        if (!productResponse.ok) throw new Error(productData.error || "Unable to load products.");
+        if (!orderResponse.ok) throw new Error(orderData.error || "Unable to load orders.");
+
+        if (!cancelled) {
+          setUser(data.user);
+          setProducts(productData.products);
+          setOrders(orderData.orders);
+        }
+      } catch (error) {
+        if (!cancelled) setMessage(error instanceof Error ? error.message : "Unable to load the dashboard.");
+      }
+    }
+
+    void initializeDashboard();
+    return () => { cancelled = true; };
+  }, []);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -128,7 +155,7 @@ export default function AdminPage() {
   return (
     <main style={{ minHeight: "100vh", background: "#f7f5ef", color: "#17231e", padding: "36px 20px", fontFamily: "Arial, sans-serif" }}>
       <div style={{ maxWidth: 1040, margin: "0 auto" }}>
-        <a href="/" style={{ color: "#087b58", textDecoration: "none", fontWeight: 700 }}>← Paws & Feasts Store</a>
+        <Link href="/" style={{ color: "#087b58", textDecoration: "none", fontWeight: 700 }}>← Paws & Feasts Store</Link>
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, margin: "24px 0" }}>
           <div><p style={{ color: "#087b58", fontSize: 11, letterSpacing: 2, fontWeight: 700 }}>STORE OPERATIONS</p><h1 style={{ fontSize: 32, margin: "6px 0" }}>Admin dashboard</h1></div>
           {user && <button onClick={logout} style={{ border: "1px solid #d9e2dc", borderRadius: 8, padding: "10px 16px", background: "#fff", cursor: "pointer" }}>Sign out</button>}
