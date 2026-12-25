@@ -39,6 +39,7 @@ Open http://localhost:3000.
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string (server-side only) |
 | `AUTH_SECRET` | Secret for signed sessions; required when authentication is enabled |
+| `SHIPPING_FEE_PHP` | Store-configured flat shipping fee in PHP; required to place orders |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob token; required when protected image uploads are enabled |
 | `NEXT_PUBLIC_APP_URL` | Public application URL |
 
@@ -113,3 +114,14 @@ The role is deliberately not accepted from the public registration request. Keep
 Login throttling currently uses database records per email and client IP. Periodically prune old rows using the cleanup statement in migration 002. Before public launch, test rate limits behind your actual hosting proxy and add monitoring/alerting.
 
 **Important:** The current checkout is not a live order/payment flow. PayMongo checkout, signed payment webhooks, order stock reservation, customer order history, image upload, shipping rules, and comprehensive automated tests remain outstanding.
+
+
+## Current checkout and order operations
+
+The storefront cart now supports customer registration/sign-in and authenticated Cash on Delivery checkout. The order API calculates product prices from PostgreSQL, locks product rows during checkout, verifies available stock, creates the order and line items, decrements stock, writes inventory movements, and records an audit event in one database transaction.
+
+Before accepting orders, set `SHIPPING_FEE_PHP` in the environment. This is currently a single flat fee for every destination. Set it to `0` only if delivery is genuinely free. The checkout captures Region, Province, City/Municipality, Barangay, street address, postal code, recipient and phone; actual courier coverage and delivery pricing are not integrated.
+
+Customers must sign in to place an order. Their order history is available through `GET /api/orders`. Administrators can review orders at `/admin` and update fulfilment status. COD payment can be marked paid by an administrator after cash is actually collected. Non-COD payment confirmation is intentionally blocked until verified provider webhooks exist.
+
+**Not production-ready:** no PayMongo/GCash/card gateway, courier API, shipping-zone calculation, automated order email/SMS, cancellation/refund stock-restoration workflow, or BIR-compliant invoice issuance is implemented. Do not advertise online payments or guaranteed nationwide delivery yet.
