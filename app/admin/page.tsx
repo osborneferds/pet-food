@@ -64,7 +64,8 @@ export default function AdminPage() {
 
   async function addProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/admin/products", {
@@ -80,7 +81,7 @@ export default function AdminPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not add product.");
-      event.currentTarget.reset();
+      formElement.reset();
       setMessage("Product added.");
       await loadProducts();
     } catch (error) {
