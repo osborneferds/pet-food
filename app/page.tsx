@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 
 type Product = {
   id: string;
@@ -119,7 +120,7 @@ export default function HomePage() {
   return (
     <main>
       <header className="site-header">
-        <a className="brand" href="/" aria-label="Paws and Feasts home"><span className="brand-mark">P&F</span><span>Paws <b>&</b> Feasts</span></a>
+        <Link className="brand" href="/" aria-label="Paws and Feasts home"><span className="brand-mark">P&F</span><span>Paws <b>&</b> Feasts</span></a>
         <nav aria-label="Main navigation">
           <a className="nav-link active" href="#shop">Shop</a>
           <a className="nav-link" href="#about">About</a>
@@ -218,7 +219,7 @@ export default function HomePage() {
           {checkoutMessage && <p className="notice" role="status">{checkoutMessage}</p>}
         </>}
       </section>
-      <footer id="about"><a className="brand footer-brand" href="/">Paws <b>&</b> Feasts</a><p>Good food for the pets we love.</p><small>© {new Date().getFullYear()} Paws & Feasts. All rights reserved.</small></footer>
+      <footer id="about"><Link className="brand footer-brand" href="/">Paws <b>&</b> Feasts</Link><p>Good food for the pets we love.</p><small>© {new Date().getFullYear()} Paws & Feasts. All rights reserved.</small></footer>
     </main>
   );
 }
