@@ -9,7 +9,12 @@ type Product = {
 };
 type AdminOrder = {
   id: string; order_number: number; customer_name: string; customer_email: string;
-  customer_phone: string; total: string; payment_method: string;
+  customer_phone: string;
+  shipping_address: {
+    recipientName: string; phone: string; region: string; province: string;
+    cityMunicipality: string; barangay: string; streetAddress: string; postalCode?: string;
+  };
+  total: string; payment_method: string;
   payment_status: string; order_status: string; created_at: string;
   items: { productName: string; quantity: number; lineTotal: string }[];
 };
@@ -193,7 +198,7 @@ export default function AdminPage() {
               {orders.length === 0 ? <p style={{ color: "#78827c" }}>No orders have been placed.</p> : <div style={{ display: "grid", gap: 14 }}>
                 {orders.map(order => <article key={order.id} style={{ border: "1px solid #e8e7df", borderRadius: 10, padding: 16 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12 }}>
-                    <div><strong>Order #{order.order_number}</strong><p style={{ margin: "5px 0", color: "#647168" }}>{order.customer_name} · {order.customer_email} · {order.customer_phone}</p></div>
+                    <div><strong>Order #{order.order_number}</strong><p style={{ margin: "5px 0", color: "#647168" }}>{order.customer_name} · {order.customer_email} · {order.customer_phone}</p><p style={{ margin: "5px 0", fontSize: 13, lineHeight: 1.5, color: "#647168" }}><strong>Deliver to:</strong> {order.shipping_address.recipientName} · {order.shipping_address.phone}<br />{order.shipping_address.streetAddress}, {order.shipping_address.barangay}, {order.shipping_address.cityMunicipality}, {order.shipping_address.province}, {order.shipping_address.region} {order.shipping_address.postalCode || ""}</p></div>
                     <strong>₱{Number(order.total).toFixed(2)}</strong>
                   </div>
                   <p style={{ fontSize: 13, color: "#647168" }}>{order.items.map(item => item.productName + " × " + item.quantity).join(" · ")}</p>
