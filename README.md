@@ -1,51 +1,87 @@
 # Paws & Feasts
 
-A single-page pet food storefront and retail-management interface built with HTML, CSS, and vanilla JavaScript.
+Paws & Feasts is being migrated from a browser-only retail demo into a deployable e-commerce application.
 
-## Current demo features
+## Current stack
 
-- Product catalogue for dogs, cats, and birds
-- Category filtering and live product search
-- Shopping cart with stock-aware quantity controls
-- Customer registration and sign-in flow
-- Checkout interface with Visa and GCash presentation
-- Admin product and inventory management
-- Manual sales, invoices, and basic revenue/cost/profit reporting
-- Currency display setting
+- Next.js App Router and React
+- TypeScript
+- PostgreSQL using the `pg` driver
+- Vercel deployment
+- Vercel Blob planned for product images (server-authorized uploads only)
 
-## Run locally
+## Local development
 
-No build step is required. Open `index.html` in a modern browser, or serve the repository with any static web server.
+Requirements: Node.js 20.9+ and PostgreSQL 15+ (or a hosted PostgreSQL-compatible service).
 
-## Important: prototype limitations
-
-This repository is a front-end demonstration, **not a production-ready e-commerce system**.
-
-- Application data is held in browser memory and is reset when the page reloads.
-- Customer and administrator authentication are client-side demonstrations, not secure authentication.
-- The payment flow is simulated. It does not process or verify real card or GCash payments.
-- Do not enter real passwords, payment-card details, or personal customer information.
-- Product, stock, invoice, and financial values are not protected by a trusted server.
-
-## Production roadmap
-
-Before accepting real orders or payments, the application needs:
-
-1. A backend and PostgreSQL database (for example, Supabase).
-2. Server-managed authentication, role-based access control, and row-level security.
-3. Server-side price and stock validation, transactional order creation, and audit logs.
-4. A real payment provider with verified server-side webhooks; never collect raw card data in this page.
-5. Persistent product images in managed object storage.
-6. Automated tests, input/output sanitization, monitoring, backups, and deployment configuration.
-
-## Project structure
-
-```
-.
-├── index.html
-└── README.md
+```bash
+npm install
+cp .env.example .env.local
 ```
 
-## License
+Set `DATABASE_URL` in `.env.local`, then apply the initial schema using your PostgreSQL client:
 
-No license has been specified. All rights remain with the repository owner unless a license is added.
+```bash
+psql "$DATABASE_URL" -f database/migrations/001_initial_schema.sql
+```
+
+Start the app:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string (server-side only) |
+| `AUTH_SECRET` | Secret for signed sessions; required when authentication is enabled |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token; required when protected image uploads are enabled |
+| `NEXT_PUBLIC_APP_URL` | Public application URL |
+
+Never commit `.env`, `.env.local`, database passwords, session secrets, or provider tokens.
+
+## Database
+
+The initial migration creates customers, addresses, products, orders, order items, inventory movements, invoices, and audit logs. Monetary values use PostgreSQL `NUMERIC(12,2)`; do not use JavaScript floating-point arithmetic as the source of truth for order totals.
+
+## Existing storefront reference
+
+The original single-page prototype is retained at `/legacy-storefront.html` in the public assets for comparison while features are migrated. The original root `index.html` is also retained unchanged.
+
+## Implementation status
+
+### Foundation included
+- Next.js application structure and Vercel-compatible Node.js routes
+- PostgreSQL connection pool
+- Database health endpoint
+- Read-only product catalogue endpoint
+- Initial PostgreSQL schema
+- Storefront shell and product listing connected to the API
+- Original HTML prototype retained
+
+### Not yet production-enabled
+- Customer registration and secure login
+- Admin role authorization and dashboard operations
+- Transactional checkout and stock reservation
+- PayMongo payment creation and signed webhook verification
+- Authorized Vercel Blob uploads
+- Shipping-rate and courier integration
+- Automated tests, backups, monitoring, and production security review
+
+Do not accept real customer orders or payments until these items are implemented and tested. No demo credentials are provided.
+
+## Deployment to Vercel
+
+1. Import this GitHub repository into Vercel.
+2. Add `DATABASE_URL` and `NEXT_PUBLIC_APP_URL` to the Vercel project environment variables.
+3. Apply database migrations to the production PostgreSQL database.
+4. Deploy and verify `/api/health`.
+5. Configure Vercel Blob only when the protected upload endpoint is implemented.
+
+## Original project
+
+The original prototype included catalogue browsing, cart interactions, a checkout mock-up, customer/admin demo screens, inventory and reporting UI. Its original file remains in the repository while those capabilities are moved to secure server-backed workflows.
