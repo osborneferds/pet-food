@@ -28,9 +28,7 @@ export async function POST(request: NextRequest) {
       role: "customer" | "admin"; is_active: boolean;
     }>("SELECT id, full_name, email, password_hash, role, is_active FROM customers WHERE email = $1 LIMIT 1", [email]);
     const account = result.rows[0];
-    const valid = !!account && account.is_active && await bcrypt.compare(parsed.data.password, account.password_hash);
-
-    if (!valid) {
+    if (!account || !account.is_active || !(await bcrypt.compare(parsed.data.password, account.password_hash))) {
       await query("INSERT INTO auth_login_attempts (email, ip_address) VALUES ($1, $2)", [email, ip]);
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
