@@ -85,3 +85,31 @@ Do not accept real customer orders or payments until these items are implemented
 ## Original project
 
 The original prototype included catalogue browsing, cart interactions, a checkout mock-up, customer/admin demo screens, inventory and reporting UI. Its original file remains in the repository while those capabilities are moved to secure server-backed workflows.
+
+
+## Authentication and administrator access
+
+Apply both database migrations, in order:
+
+```bash
+psql "$DATABASE_URL" -f database/migrations/001_initial_schema.sql
+psql "$DATABASE_URL" -f database/migrations/002_auth_security.sql
+```
+
+Set `AUTH_SECRET` to a unique random value of at least 32 characters. For example, generate one locally with `openssl rand -base64 48`. Do not paste the secret into GitHub or chat.
+
+Customers can be registered through `POST /api/auth/register`; passwords must be at least 12 characters. Sessions are stored in HTTP-only, SameSite=Lax cookies and are checked against the current database account and role.
+
+To promote your own registered account to administrator, first register through the application, then run this SQL using your database console, replacing the email:
+
+```sql
+UPDATE customers
+SET role = 'admin', updated_at = NOW()
+WHERE email = 'your-admin-email@example.com';
+```
+
+The role is deliberately not accepted from the public registration request. Keep administrator access limited to trusted staff. The admin dashboard is available at `/admin`; it currently supports sign-in, product creation, and product listing. Product creation writes an inventory movement and audit record in the same database transaction.
+
+Login throttling currently uses database records per email and client IP. Periodically prune old rows using the cleanup statement in migration 002. Before public launch, test rate limits behind your actual hosting proxy and add monitoring/alerting.
+
+**Important:** The current checkout is not a live order/payment flow. PayMongo checkout, signed payment webhooks, order stock reservation, customer order history, image upload, shipping rules, and comprehensive automated tests remain outstanding.
