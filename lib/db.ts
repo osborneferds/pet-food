@@ -15,8 +15,7 @@ export const pool = globalThis.postgresPool ?? new Pool({
   connectionString,
   max: 5,
   idleTimeoutMillis: 10_000,
-  connectionTimeoutMillis: 5_000,
-  ssl: connectionString ? { rejectUnauthorized: false } : undefined
+  connectionTimeoutMillis: 5_000
 });
 
 if (process.env.NODE_ENV !== "production") globalThis.postgresPool = pool;
